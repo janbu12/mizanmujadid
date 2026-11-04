@@ -1,16 +1,24 @@
 import Link from 'next/link';
-import { ArrowRight, Code, Zap, Target, Search, Layers, Sparkles, Globe, Smartphone, Monitor, ShieldCheck, Key, TrendingUp, CheckCircle } from 'lucide-react';
-import { FaLinkedin, FaGithub, FaDribbble } from 'react-icons/fa';
+import { ArrowRight, Code, Zap, Target, Layers, Sparkles, Globe, Smartphone, Monitor, ShieldCheck, TrendingUp, CheckCircle } from 'lucide-react';
 import dbConnect from '@/lib/mongodb';
 import Project from '@/models/Project';
+import CV from '@/models/CV';
 import { Navbar, WorksSection, Footer } from '@/components/Shared';
 import { PROJECT_SORT } from '@/lib/constants';
 import ContactForm from '@/components/ContactForm';
 import { Project as ProjectType } from '@/types/project';
+import { CV as CVType } from '@/types/cv';
+import CVPreviewButton from '@/components/CVPreviewButton';
 
 export default async function Home() {
   await dbConnect();
   const projects = await Project.find({}).sort(PROJECT_SORT).limit(3).lean();
+  let cv: CVType | null = null;
+  try {
+    cv = (await CV.findOne().sort({ createdAt: -1 }).lean()) as unknown as CVType | null;
+  } catch (err) {
+    console.error('Home CV fetch error:', err);
+  }
 
   const portfolioData: ProjectType[] = projects.map(p => ({
     id: p._id.toString(),
@@ -27,8 +35,8 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-      <Hero />
-      <AboutSection />
+      <Hero cv={cv} />
+      <AboutSection cv={cv} />
       <WorksSection portfolioData={portfolioData} />
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '80px' }}>
         <Link href="/projects" className="btn btn-outline">
@@ -38,13 +46,13 @@ export default async function Home() {
       </div>
       <ServicesSection />
       <WhyWorkSection />
-      <CTASection />
-      <Footer />
+      <CTASection cv={cv} />
+      <Footer cv={cv} />
     </>
   );
 }
 
-function Hero() {
+function Hero({ cv }: { cv: CVType | null }) {
   return (
     <section className="hero">
       <div className="hero-layout">
@@ -52,15 +60,15 @@ function Hero() {
           <div className="mockup-header"><div className="mockup-dot" /><div className="mockup-dot" /><div className="mockup-dot" /></div>
           <div className="mockup-body" style={{ background: 'var(--bg-secondary)', padding: '16px', overflow: 'hidden' }}>
             <pre style={{ margin: 0, color: 'var(--text-muted)', fontSize: '8px', fontFamily: 'monospace', lineHeight: 1.4, textAlign: 'left' }}>
-              <span style={{ color: '#c678dd' }}>import</span> Fastify <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>'fastify'</span>;<br />
-              <span style={{ color: '#c678dd' }}>import</span> jwt <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>'@fastify/jwt'</span>;<br />
-              <span style={{ color: '#c678dd' }}>import</span> cors <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>'@fastify/cors'</span>;<br />
+              <span style={{ color: '#c678dd' }}>import</span> Fastify <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>&#39;fastify&#39;</span>;<br />
+              <span style={{ color: '#c678dd' }}>import</span> jwt <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>&#39;@fastify/jwt&#39;</span>;<br />
+              <span style={{ color: '#c678dd' }}>import</span> cors <span style={{ color: '#c678dd' }}>from</span> <span style={{ color: '#98c379' }}>&#39;@fastify/cors&#39;</span>;<br />
               <br />
               <span style={{ color: '#c678dd' }}>const</span> app = <span style={{ color: '#61afef' }}>Fastify</span>({'{'} logger: <span style={{ color: '#d19a66' }}>true</span> {'}'});<br />
-              app.<span style={{ color: '#61afef' }}>register</span>(cors, {'{'} origin: <span style={{ color: '#98c379' }}>'*'</span> {'}'});<br />
+              app.<span style={{ color: '#61afef' }}>register</span>(cors, {'{'} origin: <span style={{ color: '#98c379' }}>&#39;*&#39;</span> {'}'});<br />
               app.<span style={{ color: '#61afef' }}>register</span>(jwt, {'{'} secret: process.env.<span style={{ color: '#e06c75' }}>JWT_SECRET</span> {'}'});<br />
               <br />
-              app.<span style={{ color: '#61afef' }}>addHook</span>(<span style={{ color: '#98c379' }}>'onRequest'</span>, <span style={{ color: '#c678dd' }}>async</span> (req, reply) =&gt; {'{'}<br />
+              app.<span style={{ color: '#61afef' }}>addHook</span>(<span style={{ color: '#98c379' }}>&#39;onRequest&#39;</span>, <span style={{ color: '#c678dd' }}>async</span> (req, reply) =&gt; {'{'}<br />
               &nbsp;&nbsp;<span style={{ color: '#c678dd' }}>try</span> {'{'}<br />
               &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#c678dd' }}>await</span> req.<span style={{ color: '#61afef' }}>jwtVerify</span>();<br />
               &nbsp;&nbsp;{'}'} <span style={{ color: '#c678dd' }}>catch</span> (err) {'{'}<br />
@@ -68,8 +76,8 @@ function Hero() {
               &nbsp;&nbsp;{'}'}<br />
               {'}'});<br />
               <br />
-              app.<span style={{ color: '#61afef' }}>post</span>(<span style={{ color: '#98c379' }}>'/upload'</span>, {'{'}<br />
-              &nbsp;&nbsp;schema: {'{'} body: {'{'} type: <span style={{ color: '#98c379' }}>'object'</span>, properties: {'{'} file: {'{'} type: <span style={{ color: '#98c379' }}>'string'</span> {'}'} {'}'} {'}'} {'}'}<br />
+              app.<span style={{ color: '#61afef' }}>post</span>(<span style={{ color: '#98c379' }}>&#39;/upload&#39;</span>, {'{'}<br />
+              &nbsp;&nbsp;schema: {'{'} body: {'{'} type: <span style={{ color: '#98c379' }}>&#39;object&#39;</span>, properties: {'{'} file: {'{'} type: <span style={{ color: '#98c379' }}>&#39;string&#39;</span> {'}'} {'}'} {'}'} {'}'}<br />
               {'}'}, <span style={{ color: '#c678dd' }}>async</span> (req, reply) =&gt; {'{'}<br />
               &nbsp;&nbsp;<span style={{ color: '#c678dd' }}>const</span> fileId = <span style={{ color: '#c678dd' }}>await</span> <span style={{ color: '#61afef' }}>processFile</span>(req.body.file);<br />
               &nbsp;&nbsp;<span style={{ color: '#c678dd' }}>return</span> {'{'} success: <span style={{ color: '#d19a66' }}>true</span>, fileId {'}'};<br />
@@ -84,9 +92,9 @@ function Hero() {
             <span className="text-orange">WEB, MOBILE & DESKTOP</span>
           </h1>
           <p className="reveal delay-1">
-            Hi, I'm <strong>Muhammad Mizan Al Mujadid</strong>. I specialize in building end-to-end digital solutions, from robust Web Systems and high-performance Mobile Apps (Flutter) to seamless Desktop Applications.
+            Hi, I&#39;m <strong>Muhammad Mizan Al Mujadid</strong>. I specialize in building end-to-end digital solutions, from robust Web Systems and high-performance Mobile Apps (Flutter) to seamless Desktop Applications.
           </p>
-          <div className="hero-ctas reveal delay-2">
+          <div className="hero-ctas reveal delay-2"  style={{marginBottom: '32px'}}>
             <Link href="/#contact" className="btn btn-primary">
               <span className="btn-inner-text">Start A Project</span>
               <span className="btn-inner-icon"><ArrowRight size={16} /></span>
@@ -96,17 +104,22 @@ function Hero() {
               <span className="btn-inner-icon"><ArrowRight size={16} /></span>
             </Link>
           </div>
+          <div className="hero-ctas reveal delay-2">
+            {cv && (
+              <CVPreviewButton cvUrl={cv.url} variant="accent" />
+            )}
+          </div>
         </div>
 
         <div className="hero-side-mockup reveal delay-3 right">
           <div className="mockup-header"><div className="mockup-dot" /><div className="mockup-dot" /><div className="mockup-dot" /></div>
           <div className="mockup-body" style={{ background: 'var(--bg-secondary)', padding: '16px', overflow: 'hidden' }}>
             <pre style={{ margin: 0, color: 'var(--text-muted)', fontSize: '8px', fontFamily: 'monospace', lineHeight: 1.4, textAlign: 'left' }}>
-              <span style={{ color: '#e06c75' }}>version:</span> <span style={{ color: '#98c379' }}>'3.8'</span><br />
+              <span style={{ color: '#e06c75' }}>version:</span> <span style={{ color: '#98c379' }}>&#39;3.8&#39;</span><br />
               <span style={{ color: '#e06c75' }}>services:</span><br />
               &nbsp;&nbsp;<span style={{ color: '#e06c75' }}>nginx:</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>image:</span> <span style={{ color: '#98c379' }}>nginx:alpine</span><br />
-              &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>ports:</span> [<span style={{ color: '#98c379' }}>"80:80"</span>, <span style={{ color: '#98c379' }}>"443:443"</span>]<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>ports:</span> [<span style={{ color: '#98c379' }}>&quot;80:80&quot;</span>, <span style={{ color: '#98c379' }}>&quot;443:443&quot;</span>]<br />
               &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>volumes:</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- <span style={{ color: '#98c379' }}>./nginx.conf:/etc/nginx/nginx.conf</span><br />
               <br />
@@ -120,7 +133,7 @@ function Hero() {
               <br />
               &nbsp;&nbsp;<span style={{ color: '#e06c75' }}>minio:</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>image:</span> <span style={{ color: '#98c379' }}>minio/minio</span><br />
-              &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>command:</span> <span style={{ color: '#98c379' }}>server /data --console-address ":9001"</span><br />
+              &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>command:</span> <span style={{ color: '#98c379' }}>server /data --console-address &quot;:9001&quot;</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#e06c75' }}>environment:</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#d19a66' }}>MINIO_ROOT_USER:</span> <span style={{ color: '#abb2bf' }}>${'{'}S3_USER{'}'}</span><br />
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style={{ color: '#d19a66' }}>MINIO_ROOT_PASSWORD:</span> <span style={{ color: '#abb2bf' }}>${'{'}S3_PASS{'}'}</span><br />
@@ -134,7 +147,7 @@ function Hero() {
   );
 }
 
-function AboutSection() {
+function AboutSection({ cv }: { cv: CVType | null }) {
   return (
     <section className="section bg-secondary" id="about">
       <div className="container">
@@ -147,11 +160,16 @@ function AboutSection() {
             <h2>SCALABLE SOLUTIONS ACROSS ALL PLATFORMS</h2>
           </div>
           <div className="split-header-right">
-            <p>I am a Fullstack Developer dedicated to creating high-performance applications. Whether it's a complex web system, a cross-platform mobile app, or a native desktop solution, I build with a focus on stability and scalability.</p>
-            <Link href="/#contact" className="btn btn-outline">
-              <span className="btn-inner-text">Contact Me</span>
-              <span className="btn-inner-icon"><ArrowRight size={16} /></span>
-            </Link>
+            <p>I am a Fullstack Developer dedicated to creating high-performance applications. Whether it&#39;s a complex web system, a cross-platform mobile app, or a native desktop solution, I build with a focus on stability and scalability.</p>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <Link href="/#contact" className="btn btn-outline">
+                <span className="btn-inner-text">Contact Me</span>
+                <span className="btn-inner-icon"><ArrowRight size={16} /></span>
+              </Link>
+              {cv && (
+                <CVPreviewButton cvUrl={cv.url} variant='primary' />
+              )}
+            </div>
           </div>
         </div>
 
@@ -281,7 +299,7 @@ function WhyWorkSection() {
             <div className="bento-tag">Process</div>
             <h3>Structured and transparent</h3>
             <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-              <p style={{ margin: 0 }}>My workflow is clear at every stage. You always know what's happening, what's next, and why it matters.</p>
+              <p style={{ margin: 0 }}>My workflow is clear at every stage. You always know what&#39;s happening, what&#39;s next, and why it matters.</p>
               <div className="why-graphic graphic-mobile" style={{ width: '240px', height: '100px', marginBottom: 0, flexShrink: 0 }}>
                 <div className="graphic-overlay"><Zap size={32} /></div>
               </div>
@@ -318,7 +336,7 @@ function WhyWorkSection() {
             <div className="bento-tag">Philosophy</div>
             <h3>Custom-Tailored Solutions</h3>
             <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-              <p style={{ margin: 0 }}>I don't believe in one-size-fits-all. Every project is built from the ground up to solve your specific challenges.</p>
+              <p style={{ margin: 0 }}>I don&#39;t believe in one-size-fits-all. Every project is built from the ground up to solve your specific challenges.</p>
               <div className="why-graphic graphic-web" style={{ width: '160px', height: '80px', marginBottom: 0, flexShrink: 0 }}>
                 <div className="graphic-overlay"><Code size={24} /></div>
               </div>
@@ -330,7 +348,7 @@ function WhyWorkSection() {
   );
 }
 
-function CTASection() {
+function CTASection({ cv }: { cv: CVType | null }) {
   return (
     <section className="section bg-secondary" style={{ position: 'relative' }}>
       <div id="contact" style={{ position: 'absolute', top: '-30px' }}></div>
@@ -341,8 +359,11 @@ function CTASection() {
             <h2>
               DESIGN INFORMS DEVELOPMENT.<br />
               DEVELOPMENT SHARPENS DESIGN.<br />
-              <span className="text-orange">THAT'S HOW I DELIVER PRODUCTS WITH PURPOSE AND PRECISION.</span>
+              <span className="text-orange">THAT&#39;S HOW I DELIVER PRODUCTS WITH PURPOSE AND PRECISION.</span>
             </h2>
+            {cv && (
+              <CVPreviewButton cvUrl={cv.url} className="mt-6" />
+            )}
           </div>
           <div className="contact-form-wrapper reveal delay-1">
             <ContactForm />

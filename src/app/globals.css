@@ -256,6 +256,23 @@ ul { list-style: none; }
   background-color: var(--orange-dim);
 }
 
+/* Accent: orange-filled button (Preview CV) */
+.btn-accent {
+  background-color: rgba(255, 107, 26, 0.1);
+  color: var(--accent-orange);
+  border: 1px solid var(--card-border)
+}
+.btn-accent .btn-inner-icon {
+  background-color: rgba(0,0,0,0.08);
+  border-left: 1px solid rgba(0,0,0,0.15);
+}
+.btn-accent:hover {
+  background-color: var(--accent-orange-light);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--orange-dim);
+}
+
 /* Navbar */
 .navbar {
   position: fixed;
@@ -340,8 +357,8 @@ ul { list-style: none; }
   overflow: hidden;
   background-color: var(--bg-secondary);
   border: 1px solid var(--card-border);
-  box-shadow: 
-    0 10px 40px rgba(0,0,0,0.5), 
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.5),
     0 0 20px rgba(255, 107, 26, 0.08); /* Glow opacity kecil */
   z-index: 1;
   opacity: 0.5;
@@ -351,8 +368,8 @@ ul { list-style: none; }
 .hero-side-mockup:hover {
   opacity: 1;
   border-color: var(--accent-orange);
-  box-shadow: 
-    0 30px 60px rgba(0,0,0,0.7), 
+  box-shadow:
+    0 30px 60px rgba(0,0,0,0.7),
     0 0 40px rgba(255, 107, 26, 0.15); /* Glow lebih kuat saat hover */
 }
 
@@ -613,7 +630,7 @@ ul { list-style: none; }
   border: 1px solid var(--card-border);
   position: relative;
   overflow: hidden;
-  background-image: 
+  background-image:
     radial-gradient(circle at 50% 50%, rgba(255, 107, 0, 0.1) 0%, transparent 80%),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
@@ -632,7 +649,7 @@ ul { list-style: none; }
 
 /* Specific Glowing Accents */
 .graphic-web {
-  background-image: 
+  background-image:
     radial-gradient(circle at 20% 30%, rgba(255, 107, 0, 0.2) 0%, transparent 50%),
     radial-gradient(circle at 80% 70%, rgba(255, 107, 0, 0.15) 0%, transparent 50%),
     linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
@@ -640,14 +657,14 @@ ul { list-style: none; }
 }
 
 .graphic-mobile {
-  background-image: 
+  background-image:
     radial-gradient(circle at 50% 50%, rgba(255, 107, 0, 0.25) 0%, transparent 60%),
     linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
 .graphic-desktop {
-  background-image: 
+  background-image:
     radial-gradient(circle at 70% 20%, rgba(255, 107, 0, 0.2) 0%, transparent 50%),
     radial-gradient(circle at 30% 80%, rgba(255, 107, 0, 0.15) 0%, transparent 50%),
     linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
@@ -800,9 +817,9 @@ ul { list-style: none; }
   gap: 64px;
 }
 @media (max-width: 992px) {
-  .cta-block { 
-    flex-direction: column; 
-    padding: 48px 24px; 
+  .cta-block {
+    flex-direction: column;
+    padding: 48px 24px;
     text-align: center;
     gap: 32px;
   }
@@ -900,7 +917,7 @@ ul { list-style: none; }
 .reveal {
   opacity: 0;
   transform: translateY(60px);
-  transition: opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1), 
+  transition: opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1),
               transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
@@ -1045,17 +1062,17 @@ ul { list-style: none; }
     justify-content: center;
     text-align: center;
   }
-  
+
   .gallery-item.mobile-active .gallery-overlay {
     background: rgba(0, 0, 0, 0.85); /* Overlay lebih solid agar teks terbaca */
     backdrop-filter: blur(4px);
   }
-  
+
   .gallery-content {
     transform: none !important;
     width: 100%;
   }
-  
+
   .gallery-title {
     font-size: 20px;
     margin-bottom: 8px;
@@ -1066,7 +1083,7 @@ ul { list-style: none; }
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  
+
   .gallery-desc {
     font-size: 13px;
     margin-bottom: 20px;
@@ -1090,11 +1107,11 @@ ul { list-style: none; }
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch; /* Scroll lebih smooth di iOS */
   }
-  
+
   .gallery-tags::-webkit-scrollbar {
     display: none;
   }
-  
+
   .gallery-tag {
     font-size: 9px;
     padding: 4px 12px;
@@ -1143,7 +1160,7 @@ ul { list-style: none; }
     align-items: stretch;
     text-align: center;
   }
-  
+
   .admin-header div:last-child {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1243,20 +1260,20 @@ ul { list-style: none; }
     padding: 0;
     align-items: flex-end;
   }
-  
+
   .modal-content {
     border-radius: 24px 24px 0 0;
     max-height: 92vh;
   }
-  
+
   .modal-header {
     padding: 20px 24px;
   }
-  
+
   .modal-body {
     padding: 24px;
   }
-  
+
   .modal-footer-actions {
     flex-direction: column;
     gap: 8px;
@@ -1474,21 +1491,21 @@ ul { list-style: none; }
     padding: 16px;
     gap: 16px;
   }
-  
+
   .project-card-admin:hover {
     transform: none;
   }
-  
+
   .project-card-admin img {
     width: 100%;
     height: 200px;
   }
-  
+
   .project-admin-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  
+
   .admin-btn-edit, .admin-btn-delete {
     justify-content: center;
   }
@@ -1662,7 +1679,7 @@ ul { list-style: none; }
   color: white !important;
 }
 
-.react-datepicker__month-text, 
+.react-datepicker__month-text,
 .react-datepicker__year-text {
   padding: 10px !important;
   border-radius: 8px !important;
@@ -1854,7 +1871,7 @@ ul { list-style: none; }
   color: var(--text-muted);
 }
 
-.form-group input, 
+.form-group input,
 .form-group textarea {
   background-color: var(--bg-secondary);
   border: 1px solid var(--card-border);
@@ -1865,7 +1882,7 @@ ul { list-style: none; }
   transition: all 0.3s ease;
 }
 
-.form-group input:focus, 
+.form-group input:focus,
 .form-group textarea:focus {
   outline: none;
   border-color: var(--accent-orange);
@@ -2230,7 +2247,7 @@ ul { list-style: none; }
     align-items: flex-start;
     gap: 24px;
   }
-  
+
   .filter-tabs {
     justify-content: flex-start !important;
     overflow-x: auto;
@@ -2238,7 +2255,7 @@ ul { list-style: none; }
     width: 100%;
     -webkit-overflow-scrolling: touch;
   }
-  
+
   .filter-tabs::-webkit-scrollbar {
     display: none;
   }
@@ -2449,7 +2466,7 @@ ul { list-style: none; }
   }
   .lightbox-prev { left: 16px; }
   .lightbox-next { right: 16px; }
-  
+
   .lightbox-thumbnails-wrapper {
     justify-content: flex-start;
     padding: 16px;

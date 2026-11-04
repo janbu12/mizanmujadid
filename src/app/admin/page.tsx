@@ -3,10 +3,12 @@
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2, LogOut } from 'lucide-react';
+import { Plus, Edit, Trash2, LogOut, FileText, Download, Upload } from 'lucide-react';
 import { ProjectModal, DeleteConfirmModal } from '@/components/AdminModals';
+import CVPreviewModal from '@/components/CVPreviewModal';
 import { toast } from 'sonner';
 import { Project, ProjectFormData } from '@/types/project';
+import { CV } from '@/types/cv';
 
 export default function AdminPage() {
   const { data: session, status } = useSession();
@@ -28,26 +30,60 @@ export default function AdminPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
-
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/login');
-    } else if (status === 'authenticated') {
-      fetchProjects();
-    }
-  }, [status, router]);
+  const [cv, setCV] = useState<CV | null>(null);
+  const [cvUploading, setCVUploading] = useState(false);
+  const [isCVPreviewOpen, setIsCVPreviewOpen] = useState(false);
 
   const fetchProjects = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/projects');
       const data = await res.json();
       setProjects(Array.isArray(data) ? data : []);
-    } catch (err) {
+      setLoading(false);
+    } catch {
       console.error('Fetch failed');
+      setLoading(false);
     }
-    setLoading(false);
   };
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/login');
+      return;
+    }
+    if (status !== 'authenticated') return;
+
+    let ignore = false;
+
+    const loadProjects = async () => {
+      try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        if (!ignore) setProjects(Array.isArray(data) ? data : []);
+      } catch {
+        console.error('Fetch failed');
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    const loadCV = async () => {
+      try {
+        const res = await fetch('/api/cv');
+        const data = await res.json();
+        if (!ignore) setCV(data || null);
+      } catch {
+        console.error('Fetch CV failed');
+      }
+    };
+
+    loadProjects();
+    loadCV();
+
+    return () => {
+      ignore = true;
+    };
+  }, [status, router]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
@@ -68,7 +104,7 @@ export default function AdminPage() {
       } else {
         toast.error('Upload failed: ' + (json.error || 'Unknown error'));
       }
-    } catch (err) {
+    } catch {
       toast.error('Critical upload error.');
     }
     setUploading(false);
@@ -96,12 +132,53 @@ export default function AdminPage() {
       }));
       
       toast.success(`${newUrls.length} gallery images uploaded to Cloudflare!`);
-    } catch (err) {
+    } catch {
       toast.error('Failed to upload some gallery images.');
     }
     setGalleryUploading(false);
     // Reset input
     e.target.value = '';
+  };
+
+  const handleCVFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    setCVUploading(true);
+    const file = e.target.files[0];
+    const data = new FormData();
+    data.append('file', file);
+
+    try {
+      const res = await fetch('/api/cv', {
+        method: 'POST',
+        body: data,
+      });
+      const json = await res.json();
+      if (json.success) {
+        setCV(json.cv || null);
+        e.target.value = '';
+        toast.success('CV uploaded successfully!');
+      } else {
+        toast.error('CV upload failed: ' + (json.error || 'Unknown error'));
+      }
+    } catch {
+      toast.error('Critical CV upload error.');
+    }
+    setCVUploading(false);
+  };
+
+  const handleDeleteCV = async () => {
+    if (!cv) return;
+    try {
+      const res = await fetch('/api/cv', { method: 'DELETE' });
+      if (res.ok) {
+        setCV(null);
+        toast.success('CV deleted successfully.');
+      } else {
+        toast.error('Failed to delete CV.');
+      }
+    } catch {
+      toast.error('Error deleting CV.');
+    }
   };
 
   const removeGalleryImage = (index: number) => {
@@ -261,6 +338,86 @@ export default function AdminPage() {
             ))}
           </div>
         )}
+
+        {/* CV Management Section */}
+        <div className="admin-cv-section" style={{ marginTop: '48px', padding: '32px', background: 'var(--bg-secondary)', borderRadius: '16px', border: '1px solid var(--card-border)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+            <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: '14px', letterSpacing: '2px', color: 'var(--accent-orange)' }}>
+              CV Management
+            </h3>
+          </div>
+
+          {cv ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <FileText size={18} color="#000" />
+                  <div>
+                    <div style={{ fontWeight: '600', fontSize: '14px' }}>{cv.fileName}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{cv.fileSize ? (cv.fileSize / 1024 / 1024).toFixed(2) + ' MB' : ''}</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <button onClick={() => setIsCVPreviewOpen(true)} className="btn btn-outline" style={{ padding: '8px 20px', backgroundColor: '#fff', color: '#000' }}>
+                    <span className="btn-inner-text" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Download size={14} /> Preview CV
+                    </span>
+                  </button>
+                  <button onClick={handleDeleteCV} className="btn btn-outline" style={{ padding: '8px 20px', color: '#ef4444', borderColor: '#ef4444' }}>
+                    <span className="btn-inner-text" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Trash2 size={14} /> Delete
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ marginTop: '24px' }}>
+                <div className={`custom-file-upload ${cvUploading ? 'uploading' : ''}`}>
+                  <input
+                    type="file"
+                    id="cv-upload"
+                    accept=".pdf"
+                    onChange={handleCVFileChange}
+                    style={{ display: 'none' }}
+                  />
+                  <label htmlFor="cv-upload" className="file-upload-label">
+                    {cvUploading ? (
+                      <div className="upload-spinner"></div>
+                    ) : (
+                      <Upload size={20} />
+                    )}
+                    <span>{cvUploading ? 'Uploading CV...' : 'Replace with new CV'}</span>
+                  </label>
+                </div>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                  Upload a PDF file to replace your current CV. Previous file will be removed from storage.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="admin-empty-state" style={{ textAlign: 'center' }}>
+                <p>No CV uploaded yet.</p>
+                <div className="custom-file-upload">
+                  <input
+                    type="file"
+                    id="cv-upload"
+                    accept=".pdf"
+                    onChange={handleCVFileChange}
+                    style={{ display: 'none' }}
+                  />
+                  <label htmlFor="cv-upload" className="file-upload-label">
+                    <Upload size={24} />
+                    <span>Upload Your CV (PDF)</span>
+                  </label>
+                </div>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                  Upload your CV in PDF format. Visitors can download it from the portfolio website.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
 
       {/* Modals */}
@@ -283,6 +440,12 @@ export default function AdminPage() {
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDelete}
         title={projectToDelete?.title || ''}
+      />
+
+      <CVPreviewModal 
+        isOpen={isCVPreviewOpen}
+        onClose={() => setIsCVPreviewOpen(false)}
+        cvUrl={cv?.url || null}
       />
     </div>
   );

@@ -1,9 +1,13 @@
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
 import { ArrowRight, Target, Calendar } from 'lucide-react';
-import { FaLinkedin, FaGithub, FaDribbble, FaInstagram } from 'react-icons/fa';
+import { FaLinkedin, FaGithub, FaInstagram } from 'react-icons/fa';
 import { formatProjectDate } from '@/lib/dateUtils';
 import { Project } from '@/types/project';
+import { CV as CVType } from '@/types/cv';
+import dbConnect from '@/lib/mongodb';
+import CVModel from '@/models/CV';
+import CVPreviewButton from './CVPreviewButton';
 
 import MagneticWrapper from './MagneticWrapper';
 
@@ -30,7 +34,17 @@ export function Navbar() {
   );
 }
 
-export function Footer() {
+export async function Footer({ cv: passedCv }: { cv?: CVType | null }) {
+  let cv: CVType | null | undefined = passedCv;
+  if (!cv) {
+    try {
+      await dbConnect();
+      cv = (await CVModel.findOne().sort({ createdAt: -1 }).lean()) as unknown as CVType | null;
+    } catch (err) {
+      console.error('Footer CV fetch error:', err);
+    }
+  }
+
   return (
     <footer className="footer">
       <div className="container">
@@ -66,6 +80,12 @@ export function Footer() {
                 <li><a href="mailto:mizanmujadid2436@gmail.com">Email: mizanmujadid2436@gmail.com</a></li>
                 <li><a href="https://wa.me/6281294815544" target="_blank" rel="noopener noreferrer">WhatsApp: +62 812 9481 5544</a></li>
               </ul>
+              <h4 style={{ marginTop: '32px' }}>Preview CV</h4>
+              {cv ? (
+                <CVPreviewButton cvUrl={cv.url} variant='primary' />
+              ) : (
+                <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>CV coming soon...</span>
+              )}
               <h4 style={{ marginTop: '32px' }}>Follow Me</h4>
               <div style={{ display: 'flex', gap: '16px' }}>
                 <a href="https://www.linkedin.com/in/mizan-mujadid" target="_blank" rel="noopener noreferrer"><FaLinkedin size={20} /></a>
@@ -98,7 +118,7 @@ export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
             <h2>SELECTED WORK, BUILT WITH PURPOSE</h2>
           </div>
           <div className="split-header-right">
-            <p>A snapshot of projects I've designed and developed through structured collaboration. Each work reflects real needs, clear goals, and thoughtful execution.</p>
+            <p>A snapshot of projects I&#39;ve designed and developed through structured collaboration. Each work reflects real needs, clear goals, and thoughtful execution.</p>
             <Link href="/projects" className="btn btn-outline">
               <span className="btn-inner-text">View My Work</span>
               <span className="btn-inner-icon"><ArrowRight size={16} /></span>
@@ -107,7 +127,7 @@ export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
         </div>
 
         <div className="works-list">
-          {portfolioData.map((work, index) => (
+          {portfolioData.map((work) => (
             <div className="work-item reveal delay-1" key={work.id}>
               <div className="work-info">
                 <div className="work-logo">
@@ -134,9 +154,9 @@ export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
               </div>
               <div className="work-image-container" style={{ padding: 0, position: 'relative', overflow: 'hidden', borderRadius: '0 12px 12px 0' }}>
                 {work.image ? (
-                   <OptimizedImage 
-                    src={work.image} 
-                    alt={work.title} 
+                   <OptimizedImage
+                    src={work.image}
+                    alt={work.title}
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="(max-width: 768px) 100vw, 50vw"
