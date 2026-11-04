@@ -17,12 +17,25 @@ import SeeMoreWork from '@/components/SeeMoreWork';
 export default async function Home() {
   await dbConnect();
   const projects = await Project.find({}).sort(PROJECT_SORT).limit(3).lean();
-  let cv: CVType | null = null;
+
+  // Dokumen lean() masih berisi ObjectId Mongoose (bukan plain object),
+  // sehingga tidak boleh diteruskan langsung ke client component.
+  // Serialisasi dulu ke object polos, cukup field yang dipakai UI.
+  let rawCv: CVType | null = null;
   try {
-    cv = (await CV.findOne().sort({ createdAt: -1 }).lean()) as unknown as CVType | null;
+    rawCv = (await CV.findOne().sort({ createdAt: -1 }).lean()) as unknown as CVType | null;
   } catch (err) {
     console.error('Home CV fetch error:', err);
   }
+  const cv: CVType | null = rawCv
+    ? {
+        url: rawCv.url,
+        fileName: rawCv.fileName,
+        fileSize: rawCv.fileSize,
+        createdAt: rawCv.createdAt ? new Date(rawCv.createdAt) : undefined,
+        updatedAt: rawCv.updatedAt ? new Date(rawCv.updatedAt) : undefined,
+      }
+    : null;
 
   const portfolioData: ProjectType[] = projects.map(p => ({
     id: p._id.toString(),
