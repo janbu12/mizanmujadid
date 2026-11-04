@@ -7,6 +7,7 @@ import { Project as ProjectType } from '@/types/project';
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from '@/i18n/LanguageContext';
 
 interface ProjectCardProps {
   project: ProjectType;
@@ -26,6 +27,7 @@ export default function ProjectCard({
   const lastInteractionTime = useRef(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
+  const { t, locale } = useTranslation();
 
   // Gunakan useEffect untuk mendeteksi layar setelah mount
   // Ini mencegah Hydration Mismatch
@@ -80,7 +82,7 @@ export default function ProjectCard({
             quality={85}
           />
         ) : (
-          <div className="gallery-placeholder">No Image Available</div>
+          <div className="gallery-placeholder">{t.card.noImage}</div>
         )}
         
         <div className="gallery-overlay">
@@ -108,14 +110,14 @@ export default function ProjectCard({
                 <h3 className="gallery-title">{project.title}</h3>
                 <div className="gallery-duration" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--accent-orange)', marginBottom: '12px', fontWeight: 600 }}>
                   <Calendar size={12} />
-                  {formatProjectDate(project.startDate, project.endDate, project.isOngoing)}
-                  {project.isOngoing && <span style={{ backgroundColor: 'var(--accent-orange)', color: '#000', padding: '1px 6px', borderRadius: '3px', fontSize: '9px' }}>ONGOING</span>}
+                  {formatProjectDate(project.startDate, project.endDate, project.isOngoing, locale)}
+                  {project.isOngoing && <span style={{ backgroundColor: 'var(--accent-orange)', color: '#000', padding: '1px 6px', borderRadius: '3px', fontSize: '9px' }}>{t.common.ongoing}</span>}
                 </div>
                 {showDescription && <p className="gallery-desc">{project.description}</p>}
                 
                 <div className="gallery-link-container" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
                   <Link href={`/projects/${project.slug}`} className="gallery-link">
-                    View Project <ArrowUpRight size={18} className="arrow" />
+                    {t.card.viewProject} <ArrowUpRight size={18} className="arrow" />
                   </Link>
                 </div>
               </motion.div>

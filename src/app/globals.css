@@ -321,6 +321,41 @@ ul { list-style: none; }
   .nav-links { display: none; }
 }
 
+/* Toggle Bahasa EN/ID */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lang-toggle {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--card-border);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.lang-toggle button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.lang-toggle button:hover { color: var(--text-primary); }
+.lang-toggle button.active {
+  background: var(--accent-orange);
+  color: #000;
+}
+@media (max-width: 480px) {
+  .lang-toggle button { padding: 4px 9px; }
+}
+
 /* Hero */
 .hero {
   min-height: 100vh;

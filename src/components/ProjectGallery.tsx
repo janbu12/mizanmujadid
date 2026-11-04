@@ -4,16 +4,18 @@ import { useState, useMemo } from 'react';
 import { Project as ProjectType } from '@/types/project';
 import ProjectCard from './ProjectCard';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from '@/i18n/LanguageContext';
 
 interface ProjectGalleryProps {
   projects: ProjectType[];
 }
 
-const CATEGORIES = ['All', 'Web', 'Mobile', 'UI/UX'];
+const CATEGORIES = ['All', 'Web', 'Mobile', 'UI/UX'] as const;
 
 export default function ProjectGallery({ projects }: ProjectGalleryProps) {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveProjectCategory] = useState<string>('All');
+  const { t } = useTranslation();
 
   const handleToggle = (id: string) => {
     setActiveProjectId(prev => prev === id ? null : id);
@@ -21,7 +23,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return projects;
-    
+
     return projects.filter(project => {
       const tags = project.tags.map(t => t.toUpperCase());
       if (activeCategory === 'Web') {
@@ -37,6 +39,16 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
     });
   }, [activeCategory, projects]);
 
+  const categoryLabel = (category: string): string => {
+    switch (category) {
+      case 'All': return t.gallery.all;
+      case 'Web': return t.gallery.web;
+      case 'Mobile': return t.gallery.mobile;
+      case 'UI/UX': return t.gallery.uiux;
+      default: return category;
+    }
+  };
+
   return (
     <div className="gallery-container">
       {/* Category Tabs */}
@@ -51,7 +63,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
           <button
             key={category}
             onClick={() => {
-              setActiveCategory(category);
+              setActiveProjectCategory(category);
               setActiveProjectId(null);
             }}
             className={`filter-btn ${activeCategory === category ? 'active' : ''}`}
@@ -69,7 +81,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
               letterSpacing: '1px'
             }}
           >
-            {category}
+            {categoryLabel(category)}
           </button>
         ))}
       </div>
@@ -104,7 +116,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
       {filteredProjects.length === 0 && (
         <div style={{ textAlign: 'center', padding: '100px 0', color: 'var(--text-muted)' }}>
-          <p>No projects found in this category.</p>
+          <p>{t.gallery.empty}</p>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import CVPreviewModal from './CVPreviewModal';
+import { useTranslation } from '@/i18n/LanguageContext';
 
 interface CVPreviewButtonProps {
   cvUrl: string | null;
@@ -11,8 +12,9 @@ interface CVPreviewButtonProps {
   variant?: 'accent' | 'outline' | 'primary';
 }
 
-export default function CVPreviewButton({ cvUrl, className, label = 'Preview CV', variant = 'outline' }: CVPreviewButtonProps) {
+export default function CVPreviewButton({ cvUrl, className, label, variant = 'outline' }: CVPreviewButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useTranslation();
 
   if (!cvUrl) return null;
 
@@ -27,7 +29,7 @@ export default function CVPreviewButton({ cvUrl, className, label = 'Preview CV'
         style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', width: 'fit-content' }}
       >
         <span className="btn-inner-text" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Download size={14} /> {label}
+          <Download size={14} /> {label ?? t.common.previewCV}
         </span>
       </button>
       <CVPreviewModal isOpen={isOpen} onClose={() => setIsOpen(false)} cvUrl={cvUrl} fileName={fileName} />

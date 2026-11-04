@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, FileText, Download } from 'lucide-react';
+import { useTranslation } from '@/i18n/LanguageContext';
 
 interface CVPreviewModalProps {
   isOpen: boolean;
@@ -12,6 +13,8 @@ interface CVPreviewModalProps {
 }
 
 export default function CVPreviewModal({ isOpen, onClose, cvUrl, fileName }: CVPreviewModalProps) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -94,7 +97,7 @@ export default function CVPreviewModal({ isOpen, onClose, cvUrl, fileName }: CVP
             }}
           >
             <FileText size={18} color="var(--accent-orange, #ff6600)" />
-            Preview CV
+            {t.common.previewCV}
             {fileName && (
               <span
                 style={{
@@ -190,14 +193,14 @@ export default function CVPreviewModal({ isOpen, onClose, cvUrl, fileName }: CVP
             }}
           >
             <Download size={13} />
-            Buka di tab baru
+            {t.common.openInNewTab}
           </a>
           <button
             onClick={onClose}
             className="btn btn-primary"
             style={{ padding: '0', minHeight: '40px' }}
           >
-            <span className="btn-inner-text" style={{ padding: '10px 28px' }}>Tutup</span>
+            <span className="btn-inner-text" style={{ padding: '10px 28px' }}>{t.common.close}</span>
           </button>
         </div>
       </div>
