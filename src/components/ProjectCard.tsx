@@ -8,6 +8,7 @@ import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from '@/i18n/LanguageContext';
+import { localizedField } from '@/i18n/projectText';
 
 interface ProjectCardProps {
   project: ProjectType;
@@ -73,9 +74,9 @@ export default function ProjectCard({
     >
       <div className="gallery-image-wrapper">
         {project.image ? (
-          <OptimizedImage 
-            src={project.image} 
-            alt={project.title} 
+          <OptimizedImage
+            src={project.image}
+            alt={project.titleId || project.title}
             fill
             className="gallery-image"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -107,13 +108,13 @@ export default function ProjectCard({
                     ))}
                   </div>
                 )}
-                <h3 className="gallery-title">{project.title}</h3>
+                <h3 className="gallery-title">{localizedField(locale, project.title, project.titleId)}</h3>
                 <div className="gallery-duration" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--accent-orange)', marginBottom: '12px', fontWeight: 600 }}>
                   <Calendar size={12} />
                   {formatProjectDate(project.startDate, project.endDate, project.isOngoing, locale)}
                   {project.isOngoing && <span style={{ backgroundColor: 'var(--accent-orange)', color: '#000', padding: '1px 6px', borderRadius: '3px', fontSize: '9px' }}>{t.common.ongoing}</span>}
                 </div>
-                {showDescription && <p className="gallery-desc">{project.description}</p>}
+                {showDescription && <p className="gallery-desc">{localizedField(locale, project.description, project.descriptionId)}</p>}
                 
                 <div className="gallery-link-container" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
                   <Link href={`/projects/${project.slug}`} className="gallery-link">

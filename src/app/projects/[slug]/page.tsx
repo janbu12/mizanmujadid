@@ -81,6 +81,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     id: p._id.toString(),
     title: p.title,
     description: p.description,
+    titleId: p.titleId,
+    descriptionId: p.descriptionId,
     tags: p.tags,
     startDate: p.startDate ? p.startDate.toISOString() : undefined,
     endDate: p.endDate ? p.endDate.toISOString() : undefined,
@@ -103,6 +105,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const projectData: ProjectDetailData = {
     title: project.title,
     description: project.description,
+    titleId: project.titleId,
+    descriptionId: project.descriptionId,
+    contentId: project.contentId,
     tags: project.tags,
     image: project.image,
     gallery: project.gallery,

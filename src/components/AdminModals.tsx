@@ -156,15 +156,27 @@ export function ProjectModal({
 
         <div className="modal-body">
           <form onSubmit={onSubmit}>
+            {/* Version EN */}
             <div className="admin-form-group">
-              <label><Type size={12} style={{marginRight: '6px'}}/> Project Title</label>
-              <input 
-                type="text" 
-                className="admin-input" 
-                value={formData.title} 
-                onChange={e => setFormData({...formData, title: e.target.value})} 
-                placeholder="e.g. NoePOS Redesign" 
-                required 
+              <label><Type size={12} style={{marginRight: '6px'}}/> Project Title (English)</label>
+              <input
+                type="text"
+                className="admin-input"
+                value={formData.title}
+                onChange={e => setFormData({...formData, title: e.target.value})}
+                placeholder="e.g. NoePOS Redesign"
+                required
+              />
+            </div>
+
+            <div className="admin-form-group">
+              <label><Type size={12} style={{marginRight: '6px'}}/> Project Title (Indonesian - optional)</label>
+              <input
+                type="text"
+                className="admin-input"
+                value={formData.titleId || ''}
+                onChange={e => setFormData({...formData, titleId: e.target.value})}
+                placeholder="Kosongkan jika ingin memakai judul versi Inggris"
               />
             </div>
 
@@ -193,14 +205,25 @@ export function ProjectModal({
             </div>
 
             <div className="admin-form-group">
-              <label><FileText size={12} style={{marginRight: '6px'}}/> Short Summary</label>
-              <textarea 
-                className="admin-input" 
-                value={formData.description} 
-                onChange={e => setFormData({...formData, description: e.target.value})} 
-                placeholder="A brief overview for the gallery card..." 
-                required 
-                rows={3} 
+              <label><FileText size={12} style={{marginRight: '6px'}}/> Short Summary (English)</label>
+              <textarea
+                className="admin-input"
+                value={formData.description}
+                onChange={e => setFormData({...formData, description: e.target.value})}
+                placeholder="A brief overview for the gallery card..."
+                required
+                rows={3}
+              />
+            </div>
+
+            <div className="admin-form-group">
+              <label><FileText size={12} style={{marginRight: '6px'}}/> Short Summary (Indonesian - optional)</label>
+              <textarea
+                className="admin-input"
+                value={formData.descriptionId || ''}
+                onChange={e => setFormData({...formData, descriptionId: e.target.value})}
+                placeholder="Kosongkan jika ingin memakai ringkasan versi Inggris"
+                rows={3}
               />
             </div>
 
@@ -340,13 +363,24 @@ export function ProjectModal({
             </div>
 
             <div className="admin-form-group">
-              <label><FileText size={12} style={{marginRight: '6px'}}/> Detailed Case Study (Markdown)</label>
-              <textarea 
-                className="admin-input" 
-                value={formData.content || ''} 
-                onChange={e => setFormData({...formData, content: e.target.value})} 
-                placeholder="Tell the story, the challenges, and the solutions..." 
-                rows={10} 
+              <label><FileText size={12} style={{marginRight: '6px'}}/> Detailed Case Study - English (Markdown)</label>
+              <textarea
+                className="admin-input"
+                value={formData.content || ''}
+                onChange={e => setFormData({...formData, content: e.target.value})}
+                placeholder="Tell the story, the challenges, and the solutions..."
+                rows={10}
+              />
+            </div>
+
+            <div className="admin-form-group">
+              <label><FileText size={12} style={{marginRight: '6px'}}/> Detailed Case Study - Indonesian (Markdown, optional)</label>
+              <textarea
+                className="admin-input"
+                value={formData.contentId || ''}
+                onChange={e => setFormData({...formData, contentId: e.target.value})}
+                placeholder="Kosongkan jika ingin memakai case study versi Inggris"
+                rows={10}
               />
             </div>
 
@@ -420,7 +454,7 @@ export function DeleteConfirmModal({ isOpen, onClose, onConfirm, title }: Delete
           </div>
           <h3 style={{ marginBottom: '12px' }}>Finalize Deletion?</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '32px', textAlign: 'center' }}>
-            Are you sure you want to remove <strong>"{title}"</strong>? This will purge all associated data and assets from Cloudflare R2 storage.
+            Are you sure you want to remove <strong>&quot;{title}&quot;</strong>? This will purge all associated data and assets from Cloudflare R2 storage.
           </p>
           <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
             <button 

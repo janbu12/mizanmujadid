@@ -7,12 +7,16 @@ import { ArrowLeft, ArrowRight, ExternalLink, Calendar, User, Briefcase } from '
 import { FaGithub } from 'react-icons/fa';
 import { formatProjectDate } from '@/lib/dateUtils';
 import { useTranslation } from '@/i18n/LanguageContext';
+import { localizedField } from '@/i18n/projectText';
 import RelatedProjectWrapper from './RelatedProjectWrapper';
 import { Project as ProjectType } from '@/types/project';
 
 export interface ProjectDetailData {
   title: string;
   description: string;
+  titleId?: string;
+  descriptionId?: string;
+  contentId?: string;
   tags: string[];
   image?: string;
   gallery?: string[];
@@ -34,6 +38,11 @@ interface ProjectDetailBodyProps {
 export default function ProjectDetailBody({ project, recommendedProjects }: ProjectDetailBodyProps) {
   const { t, locale } = useTranslation();
 
+  // Pilih konten sesuai locale; fallback ke EN jika versi ID kosong
+  const title = localizedField(locale, project.title, project.titleId);
+  const description = localizedField(locale, project.description, project.descriptionId);
+  const content = locale === 'id' ? (project.contentId || project.content) : project.content;
+
   return (
     <>
       {/* Dynamic Hero Section */}
@@ -41,7 +50,7 @@ export default function ProjectDetailBody({ project, recommendedProjects }: Proj
         {project.image ? (
           <OptimizedImage
             src={project.image}
-            alt={project.title}
+            alt={title}
             fill
             priority
             className="hero-image"
@@ -58,7 +67,7 @@ export default function ProjectDetailBody({ project, recommendedProjects }: Proj
               <ArrowLeft size={18} />
               {t.project.backToArchive}
             </Link>
-            <h1 className="project-title-large">{project.title}</h1>
+            <h1 className="project-title-large">{title}</h1>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               {project.tags.map((tag: string) => (
                 <span key={tag} className="project-detail-tag" style={{
@@ -90,14 +99,14 @@ export default function ProjectDetailBody({ project, recommendedProjects }: Proj
               <div className="section-label" style={{ marginBottom: '16px' }}>{t.project.background}</div>
               <h2 style={{ fontSize: '32px', marginBottom: '24px' }}>{t.project.overview}</h2>
               <p style={{ fontSize: '20px', lineHeight: '1.7', color: 'var(--text-primary)', marginBottom: '40px' }}>
-                {project.description}
+                {description}
               </p>
 
-              {project.content && (
+              {content && (
                 <div className="content-area">
                   <div className="section-label" style={{ marginBottom: '16px' }}>{t.project.deepDive}</div>
                   <div className="content-body">
-                    {project.content}
+                    {content}
                   </div>
                 </div>
               )}
@@ -107,7 +116,7 @@ export default function ProjectDetailBody({ project, recommendedProjects }: Proj
                 <div className="gallery-section" style={{ marginTop: '100px' }}>
                   <div className="section-label" style={{ marginBottom: '16px' }}>{t.project.showcase}</div>
                   <h2 style={{ fontSize: '32px', marginBottom: '40px' }}>{t.project.interfaceExploration}</h2>
-                  <LightboxGallery images={project.gallery} title={project.title} />
+                  <LightboxGallery images={project.gallery} title={title} />
                 </div>
               )}
             </div>

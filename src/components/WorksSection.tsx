@@ -6,6 +6,7 @@ import OptimizedImage from './OptimizedImage';
 import { formatProjectDate } from '@/lib/dateUtils';
 import { Project } from '@/types/project';
 import { useTranslation } from '@/i18n/LanguageContext';
+import { localizedField } from '@/i18n/projectText';
 
 export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
   const { t, locale } = useTranslation();
@@ -39,8 +40,8 @@ export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
                   {formatProjectDate(work.startDate, work.endDate, work.isOngoing, locale)}
                   {work.isOngoing && <span className="status-badge" style={{ backgroundColor: 'var(--accent-orange)', color: '#000', padding: '2px 8px', borderRadius: '4px', fontSize: '10px' }}>{t.common.ongoing}</span>}
                 </div>
-                <h3>{work.title}</h3>
-                <p>{work.description}</p>
+                <h3>{localizedField(locale, work.title, work.titleId)}</h3>
+                <p>{localizedField(locale, work.description, work.descriptionId)}</p>
                 <div className="work-tags">
                   {work.tags?.map((tag: string, i: number) => (
                     <span key={i} className="work-tag">{tag}</span>
@@ -57,7 +58,7 @@ export function WorksSection({ portfolioData }: { portfolioData: Project[] }) {
                 {work.image ? (
                    <OptimizedImage
                     src={work.image}
-                    alt={work.title}
+                    alt={work.titleId || work.title}
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="(max-width: 768px) 100vw, 50vw"

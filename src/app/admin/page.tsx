@@ -17,10 +17,11 @@ export default function AdminPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   
-  const [formData, setFormData] = useState<ProjectFormData>({ 
+  const [formData, setFormData] = useState<ProjectFormData>({
     title: '', description: '', tags: '', image: '',
     startDate: '', endDate: '', isOngoing: false,
-    content: '', client: '', role: '', githubUrl: '', demoUrl: '', gallery: [],
+    content: '', titleId: '', descriptionId: '', contentId: '',
+    client: '', role: '', githubUrl: '', demoUrl: '', gallery: [],
     slug: ''
   });
   
@@ -219,6 +220,9 @@ export default function AdminPage() {
       id: p._id,
       title: p.title,
       description: p.description,
+      titleId: p.titleId || '',
+      descriptionId: p.descriptionId || '',
+      contentId: p.contentId || '',
       tags: Array.isArray(p.tags) ? p.tags.join(', ') : p.tags,
       image: p.image,
       startDate: p.startDate ? new Date(p.startDate).toISOString().split('T')[0] : '',
@@ -255,7 +259,7 @@ export default function AdminPage() {
   };
 
   const openAddModal = () => {
-    setFormData({ id: '', title: '', description: '', tags: '', image: '', startDate: '', endDate: '', isOngoing: false, content: '', client: '', role: '', githubUrl: '', demoUrl: '', gallery: [], slug: '' });
+    setFormData({ id: '', title: '', description: '', tags: '', image: '', startDate: '', endDate: '', isOngoing: false, content: '', titleId: '', descriptionId: '', contentId: '', client: '', role: '', githubUrl: '', demoUrl: '', gallery: [], slug: '' });
     setIsEditing(false);
     setIsProjectModalOpen(true);
   };

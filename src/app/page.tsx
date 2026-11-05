@@ -41,6 +41,8 @@ export default async function Home() {
     id: p._id.toString(),
     title: p.title,
     description: p.description,
+    titleId: p.titleId,
+    descriptionId: p.descriptionId,
     tags: p.tags,
     startDate: p.startDate ? p.startDate.toISOString() : undefined,
     endDate: p.endDate ? p.endDate.toISOString() : undefined,
