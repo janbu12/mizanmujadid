@@ -309,7 +309,7 @@ export function WhyWorkSection() {
   );
 }
 
-export function CTASection({ cv }: { cv: CVType | null }) {
+export function CTASection() {
   const { t } = useTranslation();
 
   return (
@@ -324,9 +324,6 @@ export function CTASection({ cv }: { cv: CVType | null }) {
               {t.cta.line2}<br />
               <span className="text-orange">{t.cta.line3}</span>
             </h2>
-            {cv && (
-              <CVPreviewButton cvUrl={cv.url} className="mt-6" />
-            )}
           </div>
           <div className="contact-form-wrapper reveal delay-1">
             <ContactForm />

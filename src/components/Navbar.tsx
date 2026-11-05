@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useTranslation } from '@/i18n/LanguageContext';
-import MagneticWrapper from './MagneticWrapper';
 import { Locale } from '@/i18n/dictionaries';
 
 export function LanguageToggle() {
@@ -44,11 +43,6 @@ export function Navbar() {
         </div>
         <div className="nav-actions">
           <LanguageToggle />
-          <MagneticWrapper pullFactor={0.2}>
-            <Link href="/#contact" className="btn btn-primary" style={{ backgroundColor: '#fff', color: '#000' }}>
-              <span className="btn-inner-text">{t.nav.contactMe}</span>
-            </Link>
-          </MagneticWrapper>
         </div>
       </div>
     </nav>

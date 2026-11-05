@@ -58,7 +58,7 @@ export default async function Home() {
       <SeeMoreWork />
       <ServicesSection />
       <WhyWorkSection />
-      <CTASection cv={cv} />
+      <CTASection />
       <Footer cv={cv} />
     </>
   );
