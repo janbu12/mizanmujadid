@@ -7,6 +7,7 @@ import dbConnect from '@/lib/mongodb';
 import CV from '@/models/CV';
 import { deleteS3Object } from '@/lib/s3';
 import { getErrorMessage } from '@/types/cv';
+import { revalidatePath } from 'next/cache';
 
 export async function GET() {
   await dbConnect();
@@ -68,6 +69,10 @@ export async function POST(req: NextRequest) {
       fileSize: file.size,
     });
 
+    // Landing page & halaman lain di-prerender saat build, jadi harus
+    // di-revalidate agar tombol Preview CV langsung memakai file terbaru.
+    revalidatePath('/', 'layout');
+
     return NextResponse.json({
       success: true,
       url: publicUrl,
@@ -94,6 +99,9 @@ export async function DELETE() {
       await deleteS3Object(cv.url);
     }
     await CV.deleteOne({ _id: cv?._id });
+
+    // Pastikan tombol Preview CV hilang dari landing page & halaman lain.
+    revalidatePath('/', 'layout');
 
     return NextResponse.json({ success: true, message: 'CV deleted successfully' });
   } catch (error: unknown) {
